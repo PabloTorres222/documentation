@@ -1,0 +1,59 @@
+---
+title: "Trading"
+description: "How buys and sells work on Liport — slippage, routing, and execution."
+---
+
+Every trade on Liport settles on Solana. The frontend quotes and submits; your wallet signs; the program executes. Liport never holds custody of funds.
+
+## Buy flow
+
+1. On a token page, set the widget to **Buy**.
+2. Enter an amount in SOL or switch the input to the token side.
+3. Review the quote: expected receive, slippage, fees.
+4. Click **Swap** and approve the transaction in your wallet.
+5. The trade lands within a couple of seconds and appears in the live trades table.
+
+## Sell flow
+
+1. Toggle to **Sell**.
+2. Enter an amount in the token.
+3. Review the SOL you'll receive after fees.
+4. Sign and submit.
+
+## Slippage and the minimum receive
+
+Every trade carries a **minimum receive** baked into the transaction. If the actual on-chain state has moved enough that you'd receive less, the program reverts the trade — you pay gas but don't overpay on the swap.
+
+You can adjust slippage tolerance from the widget's slippage modal. Raising slippage reduces revert risk but increases your worst-case received amount.
+
+## Routing: curve vs. CPMM
+
+The widget picks routing automatically based on whether the token has graduated:
+
+- **On curve:** the trade hits the Raydium LaunchLab bonding-curve program, configured under Liport's platform ID.
+- **Migrated:** the trade hits the Raydium CPMM pool.
+
+You don't need to know which is which — the route is transparent in the fee breakdown.
+
+## Fees shown on every trade
+
+Before you sign, the widget breaks down:
+
+- **Network gas** — paid to Solana validators.
+- **Curve fee** (pre-graduation) or **CPMM swap fee** (post-graduation).
+- **Creator share** — the slice that accrues to the token's creator.
+
+## Failed trades
+
+Possible reasons a trade fails:
+
+- Slippage tolerance exceeded (someone else traded before you in the same block).
+- Insufficient SOL for gas + trade amount.
+- The token is in the middle of migrating and trading is briefly paused.
+- Network congestion caused the transaction to be dropped.
+
+For migration-related pauses, wait a few seconds and retry.
+
+## Risk and responsibility
+
+Liport is a non-custodial, self-serve launchpad. Many tokens launched here will lose value, some very quickly. Do your own research. See [Risk Disclosure](/legal/risk-disclosure).

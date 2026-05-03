@@ -1,0 +1,65 @@
+---
+title: "Fees"
+description: "Every cost on Liport, where it goes, and why."
+---
+
+Liport keeps fees small and transparent. There are two categories: **gas** (Solana network fees) and **protocol fees** (charged on trades and migration).
+
+## Gas fees
+
+These are Solana network fees paid to validators, not to Liport.
+
+| Action | Notes |
+| --- | --- |
+| Connect wallet / sign in | Free (off-chain signature) |
+| Launch a new token | Small SOL amount for account rent + compute |
+| Buy or sell on the curve | Network gas only |
+| Buy or sell on a migrated pool | Network gas only |
+| Claim fees or rewards | Network gas only |
+
+Gas is paid from the wallet signing the transaction. On mainnet, most actions cost a few thousandths of a SOL.
+
+## Trade fees
+
+Charged on every buy and sell. The rate depends on whether the token is still on its bonding curve.
+
+### While on the curve
+
+The curve charges three slices on every trade. Liport's platform/creator split favors the creator 9-to-1.
+
+| Slice | Rate | Goes to |
+| --- | --- | --- |
+| Raydium protocol | **0.25%** | Raydium |
+| Liport platform | **0.10%** | Liport |
+| Creator | **0.90%** | The token's creator |
+| **Total** | **1.25%** | |
+
+See [Creator Economy](/concepts/creator-economy) for how the creator slice is claimed.
+
+### After graduation (Raydium CPMM)
+
+| Slice | Rate |
+| --- | --- |
+| CPMM swap fee | **1.0%** |
+| Creator fee rate | **0.05%** |
+
+The CPMM swap fee is split between the liquidity pool, the platform, and the creator per Raydium's LaunchLab-routed fee model. Exact per-trade numbers are visible in the trade receipt.
+
+## Launch fees
+
+Beyond the gas cost of the create transaction, Liport does not charge a protocol launch fee. There is no listing fee, no approval fee, no "pump fee" on successful graduation.
+
+## Where creator fees live until claimed
+
+Fees accrue to an on-chain claim account tied to the creator's wallet and coin mint. They sit there until the creator calls the claim instruction — there is no inflation, no decay, and no expiry.
+
+See [Claim Trading Fees](/studio/claim-trading-fees) and [Claim Creator Rewards](/studio/claim-creator-rewards).
+
+## No hidden fees
+
+Liport does not take:
+
+- Deposit or withdrawal fees — there is nothing to deposit; your wallet holds everything.
+- Management fees on your positions.
+- Fees for viewing, favoriting, or using the search.
+- Fees for claiming rewards (beyond network gas).

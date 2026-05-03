@@ -1,0 +1,105 @@
+---
+title: "Coins API"
+description: "List, filter, and inspect coins launched on Liport."
+---
+
+The coins endpoints are the primary way to discover what's on the platform and to read the current state of any individual coin. All endpoints are public reads — no authentication required.
+
+## `GET /coins`
+
+List coins with filtering.
+
+### Query parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `filter` | enum | — | One of: `trending`, `featured`, `new`, `explore`, `movers`, `market-cap`, `recommended`, `last-traded`. |
+| `time` | `5m` \| `1h` \| `6h` \| `24h` | — | Time window for filters that support it. |
+| `limit` | int | 20 | Max 200. |
+| `offset` | int | 0 | Pagination offset. |
+| `search` | string | — | Match by name or symbol. |
+| `mints` | string | — | Comma-separated mint addresses to fetch specifically. |
+| `exclude` | string | — | Comma-separated mint addresses to exclude. |
+| `migratedOnly` | boolean | `false` | Limit to tokens graduated to CPMM. |
+
+### Example
+
+```bash
+curl 'https://api.liport.fun/api/v1/coins?filter=trending&time=24h&limit=20'
+```
+
+### Response
+
+The coins controller returns its payload without the global wrapper:
+
+```json
+{
+  "coins": [
+    {
+      "mint": "<base58>",
+      "name": "Example Coin",
+      "symbol": "EXMPL",
+      "image": "https://ipfs.io/ipfs/...",
+      "description": "...",
+      "created_by": "<base58>",
+      "created_at": "2026-04-10T09:12:00Z",
+      "price_usd": 0.0000123,
+      "price_sol": 0.000000311,
+      "market_cap_usd": 45670,
+      "market_cap_sol": 45.67,
+      "volume_24h_usd": 12340,
+      "price_change_24h": 18.2,
+      "finishing_rate": 0.53,
+      "holder_count": 482,
+      "bonded_state": null,
+      "migrated_pool_state": null
+    }
+  ],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "total": 1200
+  }
+}
+```
+
+- `finishing_rate` is graduation progress (0–1) for tokens still on their curve.
+- `migrated_pool_state` is populated after graduation.
+- `bonded_state` is populated while on the curve.
+
+## `GET /coins/:mint`
+
+Fetch a single coin by mint address. Returns the same coin shape as above.
+
+## `GET /coins/:mint/trades`
+
+Recent trades for a coin (proxied from Raydium history).
+
+### Query parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `limit` | int | 20 | Number of trades to return. |
+| `offset` | int | 0 | Pagination offset. |
+
+See [Trades & Candles](/developers/trades-and-candles) for the response shape.
+
+## `GET /coins/:mint/candles`
+
+OHLCV candles for a coin.
+
+### Query parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `interval` | string | `1h` | Raydium-supported candle interval (e.g., `1m`, `5m`, `15m`, `1h`, `4h`, `1d`). |
+| `limit` | int | 500 | Max candles. |
+| `currency` | `SOL` \| `USD` | `SOL` | Quote currency. |
+| `view` | `PRICE` \| `MCAP` | `PRICE` | Render candles as price or market cap. |
+
+See [Trades & Candles](/developers/trades-and-candles) for the response shape.
+
+## Related endpoints
+
+- **`GET /users/:address/coins?limit=&offset=`** — Coins created by a given wallet.
+- **`GET /helius/holders/:mint?page=&limit=`** — Token holders via Helius.

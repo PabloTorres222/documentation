@@ -1,0 +1,64 @@
+---
+title: "Trades & Candles"
+description: "Historical trade stream and OHLCV candle endpoints."
+---
+
+Trades and candles on Liport are **proxied from Raydium's history service**, not stored in the Liport database. That keeps the data consistent with anything a user would see on Raydium or any aggregator, and lets Liport add pool-specific transformations (currency, MCAP view) cheaply on top.
+
+## `GET /coins/:mint/trades`
+
+Recent trades for a coin.
+
+### Query parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `limit` | int | 20 | Max number of trades. |
+| `offset` | int | 0 | Pagination offset. |
+
+### Example
+
+```bash
+curl 'https://api.liport.fun/api/v1/coins/<mint>/trades?limit=50'
+```
+
+The response surfaces the Raydium trade fields used by the frontend's trades table: timestamp, side, wallet, SOL and token amounts, price, and the transaction signature.
+
+## `GET /coins/:mint/candles`
+
+OHLCV candles for a coin.
+
+### Query parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `interval` | string | `1h` | Candle width (`1m`, `5m`, `15m`, `1h`, `4h`, `1d` as supported by Raydium). |
+| `limit` | int | 500 | Max candles. |
+| `currency` | `SOL` \| `USD` | `SOL` | Quote currency. |
+| `view` | `PRICE` \| `MCAP` | `PRICE` | Display candles as price or market cap. |
+
+### Example
+
+```bash
+curl 'https://api.liport.fun/api/v1/coins/<mint>/candles?interval=1h&limit=200&currency=USD&view=PRICE'
+```
+
+Returns OHLCV arrays keyed by the timestamps Raydium provides.
+
+## Lower-level Raydium proxies
+
+If you need the raw Raydium response without Liport-specific transforms, the backend exposes thin proxies:
+
+- **`GET /raydium/klines`** — Raw OHLCV.
+- **`GET /raydium/trades`** — Raw trade history.
+- **`GET /raydium/tokens/:mint`** — Token info.
+- **`GET /raydium/tokens`** — Token list.
+- **`GET /raydium/configs`** — LaunchLab platform configs.
+
+Use these when you want to reuse Raydium's native parameter names or bypass Liport's quote-currency conversions.
+
+## Caveats
+
+- Because trades and candles are proxied, their freshness and rate limits depend on Raydium's history service.
+- The `1m` interval is the finest granularity available. Sub-minute resolution is not.
+- Graduation is a discrete event — candle series span across it without a break, but the venue beneath changes.

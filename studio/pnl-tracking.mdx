@@ -1,0 +1,50 @@
+---
+title: "PnL Tracking"
+description: "Measure performance of your launched coins with per-coin and portfolio-level PnL."
+---
+
+PnL (profit and loss) in your creator-rewards section is computed from two inputs: the SOL value of fees and rewards you've claimed or are eligible to claim, minus the SOL costs you incurred to launch and optionally buy into each coin.
+
+## What counts as PnL
+
+### Inflows
+
+- Trading fees (claimed + claimable)
+- Creator rewards (claimed + claimable, including any boost captured)
+- Net gains from any dev-buy position you still hold or have sold
+
+### Outflows
+
+- Launch transaction gas
+- Optional initial buy amount, if you included one
+- Gas for any claim transactions
+
+## Per-coin view
+
+Open a coin row and the PnL view shows:
+
+- A cumulative earnings curve over time
+- Breakdown: launch cost, trading fees, creator rewards, net
+- Status markers for key events (deployment, graduation)
+- A button to generate a shareable PnL card
+
+## Portfolio view
+
+The top of the creator-rewards section aggregates PnL across all your coins. This is useful for seeing the mix — one hit often dominates a portfolio, and the summary surfaces that.
+
+## Shareable PnL cards
+
+Click **Share PnL** on any coin. Liport generates a card with:
+
+- Coin logo and name
+- Net SOL earned
+- ROI multiple (net / cost)
+- Sparkline of the earnings curve
+
+You can save it, post it, or paste it into a community chat.
+
+## Limitations
+
+- PnL is computed in SOL. USD equivalents use current spot price; these can shift between page loads.
+- Trades you made on coins you did **not** launch are not included here — they are surfaced via your trade history on your profile.
+- Impermanent-loss effects on the CPMM pool are not attributed to creators — that's a pool-level effect Liport does not simulate.

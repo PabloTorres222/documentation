@@ -1,0 +1,59 @@
+---
+title: "Risk Disclosure"
+description: "An honest read on what can go wrong when you use Liport."
+---
+
+Liport is a permissionless launchpad for new tokens on Solana. Permissionless means anyone can launch. It also means every risk associated with trading freshly issued on-chain assets applies here, often in sharper form than on a curated exchange. Read this page before putting capital at risk.
+
+## Total loss is the baseline expectation
+
+Most tokens launched on any open launchpad — Liport included — lose most or all of their value, often within hours of deployment. Treat your participation in any single coin as a lottery ticket: sized so that losing the whole thing would not materially hurt you.
+
+## Specific risks
+
+### Creator abandonment
+
+A creator can stop engaging with their token at any moment. The token will keep trading, but the momentum and attention typically evaporate. The on-chain mechanics don't change — the community just stops showing up.
+
+### Impersonation and copycats
+
+Anyone can launch a token named "Pepe" or "Official Project X" with any image. Liport moderates metadata where it can, but you are responsible for verifying that a coin you trust is actually the one you think it is. Use the mint address, not the name.
+
+### Market manipulation
+
+On low-volume tokens, a few coordinated wallets can move price significantly. Be skeptical of sudden pumps with no discernible trigger, especially early on the curve.
+
+### Smart contract risk
+
+Liport uses Raydium's LaunchLab and CPMM programs. These are audited and battle-tested, but no smart contract is guaranteed bug-free. Platform-level code has been reviewed internally but may contain undiscovered issues.
+
+### Graduation edge cases
+
+There is a short window around graduation where the bonding curve is closing and the CPMM pool is forming. Liport briefly pauses trading during that window; on rare occasions a trade submitted just before the pause may revert.
+
+### RPC and indexing lag
+
+Everything on the Liport frontend depends on RPC reads and indexing. Values can be seconds stale. For large trades, confirm on an explorer before acting on what Liport shows.
+
+### Wallet and device security
+
+The overwhelmingly common source of lost funds in DeFi is compromised wallets — phishing sites, malicious extensions, drained seed phrases. Liport cannot protect you from these. Use a hardware wallet for material balances. Never paste your seed into anything.
+
+### Regulatory risk
+
+Token launchpads exist in a legal gray area in many jurisdictions. The Terms explicitly exclude residents of the United States, the United Kingdom, and other Prohibited Countries — your ability to use Liport, claim rewards, or off-ramp proceeds may be restricted where you live. It is your responsibility to know the rules that apply to you. See [Terms of Service](/legal/terms) for the full list.
+
+## What the platform can and cannot do
+
+**Can:** Remove platform-level metadata (name, image, socials) that violates the Terms. Flag and deprioritize obvious scams. Pause trading during critical upgrades.
+
+**Cannot:** Stop a token from existing on Solana once it's deployed. Recover your funds after a scam. Reverse trades. Change fixed economic parameters after launch.
+
+## Before you put capital at risk
+
+- Decide in advance how much you are willing to lose on a single trade.
+- Verify mint addresses against multiple sources (the token page, the creator's profile, socials they've controlled for a while).
+- Start small on any unfamiliar coin.
+- Prefer migrated tokens if you want more depth and conventional AMM mechanics.
+
+None of the above is investment advice. It is a list of practices that reduce common failure modes. The risk, the reward, and the decision are yours.

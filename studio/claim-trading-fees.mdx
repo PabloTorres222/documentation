@@ -1,0 +1,50 @@
+---
+title: "Claim Trading Fees"
+description: "How to pull the SOL accrued from trades on your launched coins."
+---
+
+Every trade on a coin you launched routes a slice of the fee to your on-chain claim account. Nothing is required to accrue the fees — they arrive automatically. Claiming is the step that moves them into your spendable wallet balance.
+
+## Where fees come from
+
+Two sources, depending on the coin's stage:
+
+- **On curve:** The 0.9% creator slice of every curve trade routes to your claim account (the remaining 0.35% is split 0.25% Raydium / 0.10% Liport).
+- **Migrated:** The LaunchLab-routed creator share of the 1.0% Raydium CPMM swap fee.
+
+Both streams are claimable through the same action.
+
+## Claiming step by step
+
+### 1. Open your profile
+
+Go to [liport.fun/profile/\<your-wallet\>](https://liport.fun) and scroll to the **Creator Rewards** section. Connect the same wallet that launched the coin.
+
+### 2. Find the coin
+
+Each row in the section shows its current claimable amount. Coins with zero claimable rank to the bottom.
+
+### 3. Preview the claim
+
+Click **Claim** on a row. The claim preview shows:
+
+- Current claimable amount
+- Estimated gas for the claim transaction
+- Net amount you'll receive
+- Current boost state (see note below)
+
+### 4. Sign the transaction
+
+Approve in your wallet. The claim lands within a few seconds and the claimable balance drops to zero for that coin.
+
+## Batch claim
+
+If you have multiple coins with claimable balances, click the batch-claim action at the top of the section. Liport bundles claims into as few transactions as possible while staying under Solana's transaction size limit. You may be asked to sign 2–3 times for very large portfolios.
+
+## Failed claims
+
+Reasons a claim might fail:
+
+- Insufficient SOL to pay gas. Top up a small amount and retry.
+- Network congestion. Retry after a short wait.
+- The claim account hasn't yet received its first accrual (it won't show as claimable in this case).

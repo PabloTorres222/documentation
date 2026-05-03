@@ -1,0 +1,58 @@
+---
+title: "Connecting Your Wallet"
+description: "Supported wallets, session authentication, and what Liport can and cannot do with your wallet."
+---
+
+Liport is a self-custodial platform — your keys stay with you, and the platform can only do what you sign for. Everything below is built around that.
+
+## Supported wallets
+
+Any wallet implementing the [Solana Wallet Standard](https://docs.solana.com/wallet-guide) works. Tested and in regular use on Liport:
+
+- **Phantom** (browser extension + mobile)
+- **Backpack**
+- **Solflare**
+- **Glow**
+- **Ledger** via Phantom or Solflare
+
+Hardware wallets work anywhere a software wallet works, with the usual "confirm on device" flow.
+
+## Connecting
+
+1. Click **Connect Wallet** in the top-right.
+2. Pick your wallet from the list.
+3. Approve the connection inside your wallet.
+4. Sign the Liport sign-in message.
+
+The sign-in message is **not** a transaction. It costs zero gas, moves zero tokens, and grants zero allowances. Its only purpose is to prove wallet ownership to the Liport backend so the API can issue you a session.
+
+## What the session does
+
+After signing, the backend returns a short-lived JWT stored in an HttpOnly cookie. The session is used for:
+
+- Marking favorites
+- Editing your profile
+- Claiming creator rewards from the profile page
+
+Public reads (Discover, token pages, trades, charts) work without a session.
+
+Sessions can be ended manually by clicking **Disconnect**.
+
+## Switching wallets
+
+Disconnect, then reconnect with the new wallet. Your favorites and profile are tied to the wallet address — switching wallets means switching profiles.
+
+## What Liport **cannot** do
+
+- Move funds without your signature.
+- Sign transactions on your behalf.
+- See or store your seed phrase.
+- Approve token allowances silently — Solana has no ERC-20-style infinite approvals.
+
+## Troubleshooting
+
+**"Wallet not detected"** — Make sure the extension is installed and enabled. Some wallet extensions sleep after long idle periods; reload the page.
+
+**Sign-in message loops** — Clear the session cookie and try again. If your wallet switched accounts mid-session, the backend invalidates the old session.
+
+**Ledger signing stalls** — Enable "Blind Signing" in the Solana app on the device. Long transactions from migration or batch-claim can exceed the device's short signing mode.

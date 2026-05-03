@@ -1,0 +1,47 @@
+---
+title: "Graduation"
+description: "What happens when a token's bonding curve fills and migrates to a Raydium CPMM pool."
+---
+
+Graduation is the one-way event that promotes a token from its bonding curve into a standard Raydium CPMM (Constant Product Market Maker) pool. After graduation, the token trades like any other Solana token — Jupiter-routable, chartable on every explorer, and settleable through any AMM.
+
+## Trigger
+
+A token graduates when **net SOL inflow into the curve reaches 85 SOL**. This is enforced on-chain by the LaunchLab program. No human approval step, no manual migration.
+
+## The migration transaction
+
+Graduation is an on-chain flow that:
+
+1. **Closes the bonding-curve state** so no further curve trades can happen.
+2. **Creates a CPMM pool** seeded with the token and SOL held by the curve.
+3. **Emits events** that indexers and the Liport backend pick up.
+
+The frontend flips the token's status from **"On curve"** to **"Migrated"** once the migration event is confirmed. The Discover feed has a dedicated `migratedOnly` filter that surfaces graduated tokens.
+
+## What changes for traders
+
+| Before graduation | After graduation |
+| --- | --- |
+| Trades priced by curve formula | Trades priced by CPMM pool |
+| 1.25% curve fee (0.25% Raydium + 0.10% Liport + 0.90% creator) | 1.0% CPMM swap fee |
+| Max depth = curve reserves | Depth = full CPMM pool |
+| Only routable through Liport | Routable through Jupiter, Raydium, etc. |
+
+## What changes for creators
+
+Creators keep earning fees after graduation — see [Creator Economy](/concepts/creator-economy). The Creator Rewards section of your profile shows both pre- and post-migration accruals and lets you claim them from the same place.
+
+## What changes for holders
+
+Nothing. The SPL mint is the same before and after migration. Your wallet balance, metadata, and price history are continuous. You do not need to wrap, migrate, or re-approve anything.
+
+## Reliability notes
+
+- **Partial fills** don't trigger graduation — only the 85 SOL threshold is authoritative.
+- **The curve cannot be reopened** after graduation; buys after the event route through the CPMM pool.
+- **If migration fails** for any reason (network congestion, config mismatch), Liport's backend retries. Trading may be paused briefly for the token until migration lands.
+
+## Seeing graduation live
+
+Every token page surfaces a graduation progress bar while the token is on its curve. On the coins list, you can filter to migrated tokens with the `migratedOnly` toggle.

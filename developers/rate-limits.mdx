@@ -1,0 +1,50 @@
+---
+title: "Rate Limits"
+description: "Per-IP quotas and best practices for the Liport REST API."
+---
+
+The Liport backend applies per-IP rate limits to keep the API fast for everyone. Exact limits are configured at the infrastructure layer and can change; use the headers on each response as the source of truth rather than hardcoding numbers.
+
+## Reading the limit
+
+Most responses include standard rate-limit headers:
+
+```
+x-ratelimit-limit
+x-ratelimit-remaining
+x-ratelimit-reset
+```
+
+Use `x-ratelimit-remaining` to back off preemptively and `x-ratelimit-reset` (UNIX timestamp) to know when your quota replenishes.
+
+## When you exceed the limit
+
+- HTTP `429 Too Many Requests`
+- `Retry-After` header with the seconds to wait
+
+Back off exponentially rather than retrying immediately.
+
+## Best practices
+
+- **Cache aggressively.** Coin metadata rarely changes; cache for at least 30 seconds.
+- **Prefer candles to raw trades** when rendering charts. One candle request replaces many trade pages.
+- **Use on-chain subscriptions for real-time.** The REST API is for historical and summary data, not tick-by-tick updates.
+- **Paginate in order.** The coins and users endpoints support `limit` + `offset`; the coins list caps `limit` at 200.
+
+## Trades and candles
+
+Because trades and candles are proxied from Raydium's history service, their effective throughput is gated by Raydium as well as by the Liport proxy. Very large historical pulls are more reliable when spread out with jitter.
+
+## Requesting a higher quota
+
+Open a ticket in the community Discord at [discord.gg/3aA9wYDzTG](https://discord.gg/3aA9wYDzTG) describing:
+
+- What you're building
+- Peak RPS you need
+- Your wallet address (so limits can be tied to your sessions where possible)
+
+For community tooling that benefits all users, quotas are typically raised within a day.
+
+## Bulk data
+
+If you need a full history dump rather than live API calls, ask in Discord — periodic data archives are available and are cheaper for everyone than hammering the live endpoints.

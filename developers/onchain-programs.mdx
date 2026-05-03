@@ -1,0 +1,78 @@
+---
+title: "On-chain Programs"
+description: "Program IDs, accounts, and addresses for on-chain integration."
+---
+
+Liport sits on top of Raydium's LaunchLab (bonding curve) and CPMM (post-graduation pool) programs, plus a small set of Liport-owned config accounts. If you're integrating directly with Solana rather than through the REST API, these are the references you want.
+
+## Liport platform
+
+| Field | Value |
+| --- | --- |
+| Platform ID (mainnet) | `DDLPBBK1rSRcfzJJtgduV2sx3nDthrFARWUB7nkaza6H` |
+| Platform ID (devnet) | `Hp4bPvZoBhuMnonkz83DMXM6jU3ypRRiQxD9jfxker2W` |
+| Protocol fee recipient (mainnet) | `rayvTLcCMDs7P5tgpuoNA6ZYeLERegeCphdqLSgdKms` |
+| Protocol fee recipient (devnet) | `DRaySeEaQ4oFFFZNFfM8vZTZdj6ve6bqBByBg4DuLGdi` |
+| Address Lookup Table (mainnet) | `4eQT5tqAMa5DC6dgQmFL1UgVeZ6j9kYv5aUbZaxjXgfi` |
+| Address Lookup Table (devnet) | `9iuQ1VJTCTjc1cUJGGoobxs4pnQPkzMsCfsnh1iGPTi` |
+
+Use the ALT when composing transactions to keep them under the size limit — it pre-bakes the common program and sysvar keys.
+
+## Raydium LaunchLab (curve phase)
+
+Liport uses Raydium's LaunchLab via the `@raydium-io/raydium-sdk-v2` package. Rather than hardcoding program IDs, the frontend pulls them from the SDK:
+
+- Mainnet: `ALL_PROGRAM_ID.LAUNCHPAD_PROGRAM`
+- Devnet: `DEVNET_PROGRAM_ID.LAUNCHPAD_PROGRAM`
+
+Fetch the current program IDs from the SDK at integration time — they are the source of truth.
+
+### Bonding curve parameters (configured at launch)
+
+| Parameter | Value |
+| --- | --- |
+| Graduation target | 85 SOL (`totalFundRaisingB`) |
+| Raydium protocol fee | 0.25% (`tradeFeeRate` = 2500) |
+| Liport platform fee  | 0.10% (`feeRate` = 1000) |
+| Creator fee rate     | 0.90% (`creatorFeeRate` = 9000) |
+
+## Raydium CPMM (post-graduation)
+
+CPMM program IDs are likewise pulled from the Raydium SDK (`ALL_PROGRAM_ID.CREATE_CPMM_POOL_PROGRAM`). The pool PDA for a given token can be derived from the mint and the pool config account — use Raydium's SDK helpers for deterministic derivation.
+
+### CPMM fee parameters
+
+| Parameter | Value |
+| --- | --- |
+| CPMM swap fee | 1.0% (`tradeFeeRate` = 10000 bps) |
+| Creator fee rate (CPMM) | 0.05% (`creatorFeeRate` = 500 bps) |
+
+## Building transactions
+
+### Suggested flow for a swap
+
+1. Fetch the coin's status via `GET /coins/:mint` to know whether it's on the curve or migrated (the response includes `bonded_state` and `migrated_pool_state`).
+2. For **curve** swaps, build a LaunchLab swap instruction. Include Liport's platform ID so the platform fee slice routes correctly.
+3. For **CPMM** swaps, build a Raydium CPMM swap instruction — the LaunchLab-routed creator fee is enforced by program logic, no extra instruction needed.
+4. Include the Liport ALT in the versioned transaction for size efficiency.
+5. Simulate the transaction with `simulateTransaction` to catch slippage failures before submitting.
+
+### Suggested flow for a claim
+
+Claim instructions are owner-signed — they can only be invoked by the creator wallet for that specific coin. The Liport frontend uses the same public instruction; there is no special privilege here.
+
+## RPC notes
+
+Liport's backend uses Helius as the primary RPC provider. For high-throughput bots:
+
+- Use a paid RPC with priority fees enabled.
+- Watch the brief migration window — a trade submitted just before graduation can revert as the venue switches.
+- Jito tips are exposed through `GET /solana/jito-tip-account` and `GET /solana/jito-tip-amount` if you want to coordinate with the same tip strategy the frontend uses.
+
+## When to go on-chain vs. REST
+
+The REST API is sufficient for most read use cases. Go on-chain when:
+
+- You need to act within the same transaction (snipe-and-transfer).
+- You need simulation-level accuracy on slippage.
+- You're writing tooling the community will reuse (bots, routers, analytics).

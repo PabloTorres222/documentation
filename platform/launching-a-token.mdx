@@ -1,0 +1,76 @@
+---
+title: "Launching a Token"
+description: "Deploy a new token on Liport in a single transaction."
+---
+
+Launching is intentionally frictionless. You don't need a Solana development environment, and you don't need to understand SPL mints. If you can connect a wallet and approve a transaction, you can launch.
+
+## Before you start
+
+You'll need:
+
+- A Solana wallet with enough SOL for gas (plus any optional first buy).
+- A name and symbol — symbols are typically 2–10 characters.
+- A square image for the logo (PNG or JPG, ideally ≥ 256×256).
+- Optional: description and social links.
+
+## Step by step
+
+### 1. Open the Create flow
+
+Click **Create** in the top nav.
+
+### 2. Fill in the basics
+
+- **Name** — displayed across the site.
+- **Symbol / Ticker** — shown next to price.
+- **Logo** — drag-and-drop or file picker. The image is pinned to IPFS via Pinata.
+- **Description** — shown on the token page.
+- **Social links** — Twitter/X, Telegram, website (all optional).
+
+### 3. Configure your first buy (optional)
+
+You can include an initial buy in the same transaction. This gives you the first position at the lowest curve price and signals commitment to anyone watching.
+
+- Enter an amount in SOL.
+- The widget shows the expected token amount at current curve parameters.
+- If you leave this at zero, you launch with no position and can buy later.
+
+### 4. Review and submit
+
+The confirm panel shows:
+
+- Total SOL cost (gas + optional buy)
+- Your resulting token balance if you included a buy
+- Graduation target (85 SOL)
+- Curve fee parameters
+
+Click **Launch Token** and approve the transaction in your wallet.
+
+### 5. Share the link
+
+Within seconds the token appears on Discover. The token page URL looks like:
+
+```
+https://liport.fun/coin/<mint-address>
+```
+
+Share the mint address or the URL in your communities. Both resolve to the same page.
+
+## After launch
+
+- Your new token is visible in your [Profile](/platform/profile).
+- Trading fees begin accruing to your claim account on the first buy.
+- Creator rewards can be claimed from the Creator Rewards section of your profile.
+
+## What you cannot change post-launch
+
+Fixed at launch by the on-chain program:
+
+- Total supply
+- Decimals
+- Curve parameters and graduation target
+- Fee rates
+- The creator wallet (the deployer)
+
+The **metadata** (name, image, description, socials) can be edited by the creator. The **economics** cannot.

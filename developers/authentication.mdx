@@ -1,0 +1,95 @@
+---
+title: "Authentication"
+description: "Wallet-signature login that issues a session cookie."
+---
+
+Liport auth is based on **Solana wallet signatures**. There are no API keys, no OAuth clients, and no passwords. You sign a short message with the wallet you want to act as, and the server issues you a JWT inside an HttpOnly cookie.
+
+## Flow
+
+1. The client builds a sign-in message that includes a timestamp (milliseconds since epoch).
+2. The client asks the wallet to sign that message as an Ed25519 signature.
+3. The client posts `wallet_address`, `signature` (hex), and `timestamp` to the login endpoint.
+4. The server verifies the signature against the wallet and issues a session cookie.
+
+Subsequent requests include the cookie automatically (browser) or via `Cookie:` header (server-side).
+
+## Endpoints
+
+### `POST /auth/login`
+
+Request body:
+
+```json
+{
+  "wallet_address": "<base58-wallet-address>",
+  "signature": "<hex-ed25519-signature>",
+  "timestamp": 1730000000000
+}
+```
+
+- `wallet_address` — base58 Solana pubkey, 32–44 characters.
+- `signature` — hex-encoded Ed25519 signature over the sign-in message built from `timestamp`.
+- `timestamp` — milliseconds since epoch. Used both to build the signed message and to bound replay attempts.
+
+Response (unwrapped):
+
+```json
+{
+  "success": true,
+  "wallet_address": "<pubkey>",
+  "expiresAt": 1730864000000,
+  "createdProfile": false
+}
+```
+
+On success the server sets an HttpOnly cookie with the session JWT.
+
+### `POST /auth/logout`
+
+Clears the session cookie. No request body required.
+
+```json
+{ "success": true }
+```
+
+### `GET /auth/validate`
+
+Requires a valid session cookie. Returns:
+
+```json
+{ "valid": true, "wallet_address": "<pubkey>" }
+```
+
+Useful for verifying the session before taking authenticated actions.
+
+### `GET /auth/me`
+
+Requires a valid session cookie. Returns the wallet identity:
+
+```json
+{ "wallet_address": "<pubkey>" }
+```
+
+## Signing from Node / backend clients
+
+If you're building a server-side integration acting on behalf of a wallet you control, sign the sign-in message with `@solana/web3.js` or `tweetnacl` and store the resulting cookie in a jar (e.g., `tough-cookie`).
+
+The signed message format is fixed by the frontend; check the frontend's `authService` helper if you need to mirror it exactly.
+
+## Cookie behavior
+
+- The cookie is set `HttpOnly`, so it is not readable from JavaScript.
+- `SameSite` is `lax` for same-site requests and `none` for cross-site requests (in which case `Secure` is also set).
+- Deleting the cookie (or calling `POST /auth/logout`) ends the session.
+
+## Error cases
+
+| Condition | Result |
+| --- | --- |
+| Invalid base58 `wallet_address` | 400 with validation error |
+| `signature` not hex or fails verification | 401 |
+| `timestamp` too far in the past/future (replay window) | 401 |
+| No session cookie on a protected endpoint | 401 |
+
+Do **not** share session cookies between wallets — each cookie is bound to the pubkey that signed for it.

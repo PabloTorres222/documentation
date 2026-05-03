@@ -1,0 +1,73 @@
+---
+title: "How Liport Works"
+description: "The full lifecycle of a Liport token, from deployment to graduation."
+---
+
+Every token on Liport moves through four stages. The mechanics are deterministic, on-chain, and the same for every launch.
+
+## Stage 1 — Deployment
+
+A creator fills in name, symbol, image, description, and optional social links. The frontend pins the metadata to IPFS via Pinata, then submits a single Solana transaction that:
+
+1. Creates the SPL mint.
+2. Initializes the bonding curve using Raydium's LaunchLab program under Liport's platform ID.
+3. Optionally performs a "dev buy" in the same transaction so the creator takes the first position.
+
+The mint goes live on the Discover feed as soon as the transaction confirms.
+
+## Stage 2 — Bonding curve trading
+
+While on the curve, price is determined by the curve's reserve state — not an order book. Buyers send SOL to the curve and receive tokens; sellers send tokens back and receive SOL minus fees.
+
+Key properties:
+
+- Price rises as SOL flows in, falls as SOL flows out.
+- Slippage is predictable from curve state at signing time.
+- Every trade routes a fee slice to the creator and the platform.
+
+See [Bonding Curves](/concepts/bonding-curves) for parameters.
+
+## Stage 3 — Graduation
+
+When the curve's net inflow reaches **85 SOL**, the token becomes eligible to migrate. The migration transaction:
+
+1. Closes the bonding-curve state.
+2. Seeds a Raydium **CPMM** pool with the paired SOL and token reserves.
+3. Marks the token as "Migrated" on Liport.
+
+From this point on, trades settle through Raydium's standard AMM, and the token is routable through any Solana aggregator. See [Graduation](/concepts/graduation).
+
+## Stage 4 — Post-migration life
+
+A graduated token keeps earning creator rewards on every CPMM swap. Creators claim rewards from the Creator Rewards section of their profile. Holders keep their positions without any action required — no re-wrapping, no claim, same mint address.
+
+## Flow diagram
+
+```
+┌───────────┐     SOL + metadata     ┌───────────────┐
+│  Creator  ├───────────────────────►│  Deployment   │
+└───────────┘                        │  (LaunchLab)  │
+                                     └───────┬───────┘
+                                             │
+                       ┌─────────────────────▼──────────────────────┐
+                       │           Bonding curve live               │
+                       │     Buys + sells priced by curve state     │
+                       │   Fees split: creator / platform           │
+                       └─────────────────────┬──────────────────────┘
+                                             │ 85 SOL inflow
+                                             ▼
+                                    ┌────────────────┐
+                                    │   Graduation   │
+                                    │  → CPMM pool   │
+                                    └────────┬───────┘
+                                             │
+                                             ▼
+                              Trades settle through Raydium CPMM
+                              Creator keeps earning swap fees
+```
+
+## Why a two-phase model
+
+Single-phase AMMs require the creator to seed meaningful liquidity up front, which excludes most launches. Pure bonding-curve-forever tokens never get proper market depth.
+
+Liport's two-phase model lets anyone start with near-zero capital, builds depth through price discovery, and then exits into a battle-tested AMM once there's real demand.

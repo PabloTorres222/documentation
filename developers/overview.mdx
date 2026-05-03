@@ -1,0 +1,85 @@
+---
+title: "Developer API Overview"
+description: "A lightweight REST surface over Liport's on-chain data and session state."
+---
+
+Liport exposes a REST API that powers the official frontend. You can use it to build dashboards, trading bots, community tools, or to pull data into a spreadsheet.
+
+## Base URL
+
+Development (running the backend locally):
+
+```
+http://localhost:3002/api/v1
+```
+
+The production domain follows the same path prefix (`/api/v1`). Confirm the current production hostname in the Liport community Discord — it's not hardcoded in the frontend, only configured via `NEXT_PUBLIC_API_URL`.
+
+All responses are JSON.
+
+## What the API exposes
+
+<CardGroup cols={2}>
+  <Card title="Coins" icon="coin" href="/developers/coins-api">
+    List, filter, and inspect coins on the platform.
+  </Card>
+  <Card title="Trades & candles" icon="chart-candlestick" href="/developers/trades-and-candles">
+    Trade history and OHLCV candles proxied from Raydium.
+  </Card>
+  <Card title="Authentication" icon="key" href="/developers/authentication">
+    Wallet-signature login that returns a session cookie.
+  </Card>
+  <Card title="On-chain programs" icon="network-wired" href="/developers/onchain-programs">
+    Program and account references for on-chain integrators.
+  </Card>
+</CardGroup>
+
+## Other endpoint groups
+
+Beyond the core above, the backend also exposes:
+
+- **`/users/:address/coins`** — Coins created by a given wallet.
+- **`/solana/*`** — SOL price, wallet balances, multiple-accounts lookups, Jito tip helpers.
+- **`/helius/holders/:mint`** — Paginated token holders via Helius.
+- **`/helius/balances/:wallet`** — Token balances for a wallet.
+- **`/raydium/*`** — Thin proxy for Raydium token info, configs, klines, and trades.
+- **`/cpmm-pool-reserves`** — CPMM pool reserve snapshots.
+
+## Response shapes
+
+The API uses two shapes depending on the endpoint:
+
+**Wrapped (default)** — most endpoints return:
+
+```json
+{ "success": true, "data": { /* ... */ }, "meta": { /* ... */ } }
+```
+
+**Unwrapped** — controllers marked with `@SkipResponseWrap()` return their payload directly. This currently applies to the auth and coins controllers, because the historical frontend consumes the raw shape. Example auth response:
+
+```json
+{
+  "success": true,
+  "wallet_address": "<pubkey>",
+  "expiresAt": 1730000000000,
+  "createdProfile": false
+}
+```
+
+If you're writing a client from scratch, check the envelope shape per endpoint rather than assuming.
+
+## Error responses
+
+Errors use standard HTTP status codes (`400`, `401`, `404`, `429`, `5xx`) with a message body. Validation failures surface as `400` with details from the DTO validators.
+
+## Authentication
+
+Public reads (coins list, single coin, trades, candles) do **not** require authentication. Auth-required endpoints use a session JWT delivered via the `auth_token` HttpOnly cookie obtained from the login flow. See [Authentication](/developers/authentication).
+
+## SDK
+
+No official SDK yet. The surface is small enough that hand-rolled `fetch` or `axios` calls are typically the right choice.
+
+## Support
+
+Developer questions land best in the community Discord at [discord.gg/3aA9wYDzTG](https://discord.gg/3aA9wYDzTG).

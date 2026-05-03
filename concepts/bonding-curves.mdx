@@ -1,0 +1,49 @@
+---
+title: "Bonding Curves"
+description: "How Liport tokens are priced before they graduate to a liquidity pool."
+---
+
+A bonding curve is a deterministic pricing function: given the current reserves of SOL and tokens in the curve, the price is a pure formula — no order book, no market makers, no listings.
+
+Every token on Liport uses the **same** curve parameters at launch. This is intentional: predictable math is the feature.
+
+## The formula
+
+Liport uses Raydium's LaunchLab constant-product curve. At any moment:
+
+```
+price ≈ SOL reserve / token reserve
+```
+
+Buys increase the SOL reserve and decrease the token reserve, pushing price up. Sells do the reverse. The curve is seeded so that early prices are low and rise as more SOL enters.
+
+## What's fixed at launch
+
+| Parameter | Value |
+| --- | --- |
+| Graduation target | 85 SOL of net inflow |
+| Raydium protocol fee | 0.25% |
+| Liport platform fee | 0.10% |
+| Creator fee rate | 0.90% |
+| Supply locked by the curve | Fixed at launch |
+
+Exact curve state for a live token is readable on-chain; the frontend also surfaces a graduation progress bar on every token page.
+
+## Slippage
+
+Slippage on a bonding curve is not like AMM slippage — there is no competing liquidity to front-run you. The only sources are:
+
+1. **Other trades landing before yours** in the same block.
+2. **Your own trade size** relative to the current reserve.
+
+The trade widget quotes an expected receive amount based on curve state at quote time; the on-chain program enforces a minimum receive you set via slippage tolerance.
+
+## Pricing intuition
+
+- Early on the curve, small SOL buys move price noticeably — the "fast upside" phase.
+- As the curve fills, each additional SOL buys fewer tokens (diminishing return).
+- Near the graduation threshold, prices approach the post-migration pool price.
+
+## What ends the bonding-curve phase
+
+Exactly one thing: net inflow reaching **85 SOL**. After that, the curve account is closed and the token moves to its post-migration life — see [Graduation](/concepts/graduation).
